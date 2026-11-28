@@ -12,7 +12,7 @@ export default function Register() {
   const { values, errors, strength } = f;
 
   return (
-    <AuthLayout badge="Cổng đăng ký bảo mật" wide>
+    <AuthLayout badge="Cổng đăng ký bảo mật" wide showHomeLink>
       <div>
         <h1 className={styles.title}>Tạo tài khoản mới</h1>
         <p className={styles.sub}>Bắt đầu hành trình quản lý tài chính an tâm và minh bạch cho tổ ấm.</p>

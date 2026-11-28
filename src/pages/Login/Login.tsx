@@ -1,7 +1,8 @@
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Lock, Mail } from 'lucide-react';
+import { ArrowRight, Lock, User } from 'lucide-react';
 import hero from '@/assets/hero.jpg';
 import Button from '@/components/common/Button';
+import GoogleSignInButton from '@/components/common/GoogleSignInButton';
 import TextField from '@/components/common/TextField';
 import AuthLayout from '@/components/layout/AuthLayout';
 import { ROUTES } from '@/constants';
@@ -10,24 +11,7 @@ import { useLogin } from './useLogin';
 import styles from './Login.module.css';
 
 function Aside() {
-  return (
-    <>
-      <span className={styles.eyebrow}>Nền tảng quản trị gia đình</span>
-      <h2 className={styles.asideTitle}>An tâm tài chính, gắn kết tương lai.</h2>
-      <p className={styles.asideText}>
-        Thiết lập ngân sách minh bạch, tự động hóa quản lý thu chi và tích lũy thông minh theo thời gian thực.
-      </p>
-      <img src={hero} alt="" className={styles.asideImg} />
-      <ul className={styles.points}>
-        <li>
-          <CheckCircle2 size={18} /> Hợp nhất số dư và ngân sách đa thành viên trong gia đình
-        </li>
-        <li>
-          <CheckCircle2 size={18} /> Cảnh báo bội chi thông minh khi chạm ngưỡng danh mục
-        </li>
-      </ul>
-    </>
-  );
+  return <img src={hero} alt="" className={styles.asideImg} />;
 }
 
 export default function Login() {
@@ -37,17 +21,16 @@ export default function Login() {
   if (session?.role === 'ADMIN') return <Navigate to={ROUTES.adminDashboard} replace />;
 
   return (
-    <AuthLayout badge="Cổng trực tuyến" aside={<Aside />}>
-      <div>
-        <h1 className={styles.title}>Đăng nhập hệ thống</h1>
-        <p className={styles.sub}>Nhập thông tin xác thực để truy cập tài khoản của bạn.</p>
+    <AuthLayout aside={<Aside />} showHomeLink>
+      <div className={styles.heading}>
+        <h1 className={styles.title}>Chào mừng trở lại</h1>
       </div>
 
       <form className={styles.form} onSubmit={f.handleSubmit} noValidate>
         <TextField
-          label="Email hoặc Tên tài khoản"
-          icon={<Mail size={18} />}
-          placeholder="name@family.com hoặc username"
+          label="Tên tài khoản"
+          icon={<User size={18} />}
+          placeholder="Nhập tên tài khoản"
           autoComplete="username"
           value={f.username}
           onChange={(e) => f.setUsername(e.target.value)}
@@ -67,13 +50,18 @@ export default function Login() {
             {f.error}
           </p>
         )}
-        <Button type="submit" variant="dark" size="lg" block loading={f.submitting}>
+        <Button type="submit" variant="primary" size="lg" block loading={f.submitting} className={styles.submit}>
           Đăng nhập ngay <ArrowRight size={18} />
         </Button>
       </form>
 
+      <div className={styles.divider}>
+        <span>hoặc</span>
+      </div>
+      <GoogleSignInButton onCredential={f.handleGoogle} onError={f.setError} />
+
       <p className={styles.switch}>
-        Chưa có tài khoản FinNest? <Link to={ROUTES.register}>Đăng ký ngay</Link>
+        Chưa có tài khoản <strong className={styles.brandName}>FinNest</strong>? <Link to={ROUTES.register}>Đăng ký ngay</Link>
       </p>
     </AuthLayout>
   );
