@@ -7,10 +7,10 @@ import { useSupportBadge } from './useSupportBadge';
 import styles from './AdminLayout.module.css';
 
 const NAV = [
-  { to: ROUTES.adminDashboard, label: 'Dashboard & Tổng quan', icon: LayoutDashboard, end: true },
-  { to: ROUTES.adminAccounts, label: 'Quản lý Tài khoản', icon: Users, end: false },
-  { to: ROUTES.adminSupport, label: 'Trung tâm Hỗ trợ', icon: LifeBuoy, end: false, badge: true },
-  { to: ROUTES.adminAudit, label: 'Nhật ký Kiểm toán', icon: ShieldCheck, end: false },
+  { to: ROUTES.adminDashboard, label: 'Tổng quan hệ thống', icon: LayoutDashboard, end: true },
+  { to: ROUTES.adminAccounts, label: 'Quản lý tài khoản', icon: Users, end: false },
+  { to: ROUTES.adminSupport, label: 'Trung tâm hỗ trợ', icon: LifeBuoy, end: false, badge: true },
+  { to: ROUTES.adminAudit, label: 'Nhật ký hoạt động', icon: ShieldCheck, end: false },
 ] as const;
 
 export default function AdminLayout() {
@@ -28,10 +28,7 @@ export default function AdminLayout() {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <img src={logo} alt="" className={styles.logo} />
-          <div>
-            <div className={styles.brandName}>FinNest</div>
-            <div className={styles.brandSub}>Admin Console</div>
-          </div>
+          <div className={styles.brandName}>Fin<span className={styles.brandAccent}>Nest</span></div>
         </div>
 
         <nav className={styles.nav} aria-label="Điều hướng quản trị">
