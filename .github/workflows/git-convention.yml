@@ -16,7 +16,11 @@ jobs:
       - name: Kiem tra ten nhanh
         env:
           BRANCH: ${{ github.head_ref }}
+          BASE_BRANCH: ${{ github.base_ref }}
         run: |
+          if [ "$BRANCH" = "develop" ] && [ "$BASE_BRANCH" = "main" ]; then
+            exit 0
+          fi
           echo "$BRANCH" | grep -Eq '^((feature|bugfix|hotfix|refactor)/US[0-9]+|release/v[0-9]+\.[0-9]+\.[0-9]+)$' \
             || { echo "Ten nhanh '$BRANCH' sai quy uoc (xem 0.docs/CONVENTION.md)"; exit 1; }
 
