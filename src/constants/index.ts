@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
 
 export const ROUTES = {
   home: '/',
+  introVideo: '/gioi-thieu',
+  terms: '/dieu-khoan',
   login: '/login',
   register: '/register',
   userNotice: '/web-for-admin',

@@ -15,7 +15,12 @@ import PrivateRoute from './PrivateRoute';
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path={ROUTES.home} element={<Landing />} />
+      {/* Trang chủ, video và điều khoản dùng chung một Landing để có hiệu ứng trượt giữa các trang */}
+      <Route element={<Landing />}>
+        <Route path={ROUTES.home} element={null} />
+        <Route path={ROUTES.introVideo} element={null} />
+        <Route path={ROUTES.terms} element={null} />
+      </Route>
       <Route path={ROUTES.login} element={<Login />} />
       <Route path={ROUTES.register} element={<Register />} />
       <Route path={ROUTES.userNotice} element={<UserNotice />} />
