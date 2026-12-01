@@ -14,6 +14,7 @@ jobs:
           fetch-depth: 0
 
       - name: Kiem tra ten nhanh
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           BRANCH: ${{ github.head_ref }}
           BASE_BRANCH: ${{ github.base_ref }}
