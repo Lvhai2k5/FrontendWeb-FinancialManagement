@@ -23,7 +23,7 @@ export default function LineChart({ labels, series }: Props) {
   const innerH = H - PAD.top - PAD.bottom;
   const x = (i: number) => PAD.left + (n <= 1 ? innerW / 2 : (i / (n - 1)) * innerW);
   const y = (v: number) => PAD.top + innerH - (v / max) * innerH;
-  const ticks = [0, 0.5, 1].map((t) => Math.round(max * t));
+  const ticks = max === 1 ? [0, 1] : [0, Math.round(max / 2), max];
 
   return (
     <div className={styles.wrap}>
