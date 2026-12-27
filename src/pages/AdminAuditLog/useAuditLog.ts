@@ -6,6 +6,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import type { ActionType, ActivityStatus } from '@/types';
 import { downloadCsv } from '@/utils/csv';
 import { formatDateTime } from '@/utils/formatDate';
+import { getErrorMessage } from '@/utils/errorMessage';
 
 export function useAuditLog() {
   const [keywordInput, setKeywordInput] = useState('');
@@ -16,20 +17,23 @@ export function useAuditLog() {
   const [page, setPage] = useState(0);
   const keyword = useDebounce(keywordInput.trim());
 
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const fetchPage = async (page: number) => {
+    const response = await activityLogApi.list({
+      page,
+      size: DEFAULT_PAGE_SIZE,
+      sort: 'logTime,desc',
+      keyword: keyword || undefined,
+      actionType: actionType || undefined,
+      activityStatus: activityStatus || undefined,
+      from: from || undefined,
+      to: to || undefined,
+    });
+    return response.data;
+  };
   const list = useAsync(
-    () =>
-      activityLogApi
-        .list({
-          page,
-          size: DEFAULT_PAGE_SIZE,
-          sort: 'logTime,desc',
-          keyword: keyword || undefined,
-          actionType: actionType || undefined,
-          activityStatus: activityStatus || undefined,
-          from: from || undefined,
-          to: to || undefined,
-        })
-        .then((r) => r.data),
+    () => fetchPage(page),
     [page, keyword, actionType, activityStatus, from, to],
   );
   const stats = useAsync(() => activityLogApi.stats().then((r) => r.data), []);
@@ -40,22 +44,40 @@ export function useAuditLog() {
     setPage(0);
   };
 
-  const exportCsv = () => {
-    const rows = list.data?.content ?? [];
-    downloadCsv(
-      `activity-log-trang-${page + 1}.csv`,
-      ['logId', 'logTime', 'performedPersonId', 'performedPerson', 'actionType', 'activityStatus', 'ipAddress', 'activityDescription'],
-      rows.map((l) => [
-        l.logId,
-        formatDateTime(l.logTime),
-        l.performedPersonId,
-        l.performedPersonName,
-        l.actionType,
-        l.activityStatus,
-        l.ipAddress,
-        l.activityDescription,
-      ]),
-    );
+  const exportCsv = async () => {
+    if (exporting) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const first = await fetchPage(0);
+      const rows = [...first.content];
+      for (let index = 1; index < first.totalPages; index++) {
+        const next = await fetchPage(index);
+        rows.push(...next.content);
+      }
+      if (rows.length !== first.totalElements || new Set(rows.map((row) => row.logId)).size !== rows.length) {
+        setExportError('Nhật ký đã thay đổi trong lúc xuất. Vui lòng thử lại.');
+        return;
+      }
+      downloadCsv(
+        'activity-log.csv',
+        ['logId', 'logTime', 'performedPersonId', 'performedPerson', 'actionType', 'activityStatus', 'ipAddress', 'activityDescription'],
+        rows.map((l) => [
+          l.logId,
+          formatDateTime(l.logTime),
+          l.performedPersonId,
+          l.performedPersonName,
+          l.actionType,
+          l.activityStatus,
+          l.ipAddress,
+          l.activityDescription,
+        ]),
+      );
+    } catch (error) {
+      setExportError(getErrorMessage(error));
+    } finally {
+      setExporting(false);
+    }
   };
 
   return {
@@ -64,6 +86,6 @@ export function useAuditLog() {
     activityStatus, setActivityStatus: withReset(setActivityStatus),
     from, setFrom: withReset(setFrom),
     to, setTo: withReset(setTo),
-    page, setPage, list, stats, exportCsv,
+    page, setPage, list, stats, exportCsv, exporting, exportError, searching: keywordInput.trim() !== keyword,
   };
 }

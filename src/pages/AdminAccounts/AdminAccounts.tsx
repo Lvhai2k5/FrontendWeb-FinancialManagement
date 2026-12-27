@@ -12,9 +12,17 @@ import { useAccounts, type AccountTab } from './useAccounts';
 import table from '@/components/common/Table.module.css';
 import styles from './AdminAccounts.module.css';
 
+function AccountAvatar({ name, avatar, className }: { name: string; avatar: string | null; className: string }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!avatar || avatar === failedUrl) {
+    return <span className={className}>{name.slice(0, 1).toUpperCase()}</span>;
+  }
+  return <img src={avatar} alt="" className={className} onError={() => setFailedUrl(avatar)} />;
+}
+
 export default function AdminAccounts() {
   const a = useAccounts();
-  const stats = a.stats.data;
+  const stats = a.stats.error ? null : a.stats.data;
   const page = a.list.data;
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = page?.content.find((account) => account.accountId === selectedId);
@@ -94,14 +102,9 @@ export default function AdminAccounts() {
                     <tr key={acc.accountId} className={styles.accountRow} tabIndex={0} aria-label={`Xem chi tiết tài khoản ${acc.name}`} onClick={() => setSelectedId(acc.accountId)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(acc.accountId); } }}>
                       <td>
                         <div className={styles.person}>
-                          {acc.avatar ? (
-                            <img src={acc.avatar} alt="" className={styles.avatar} />
-                          ) : (
-                            <span className={styles.avatar}>{acc.name.slice(0, 1).toUpperCase()}</span>
-                          )}
+                          <AccountAvatar name={acc.name} avatar={acc.avatar} className={styles.avatar} />
                           <div>
                             <div className={styles.name}>{acc.name}</div>
-                            <div className={styles.sub}>@{acc.username}</div>
                           </div>
                         </div>
                       </td>
@@ -140,8 +143,7 @@ export default function AdminAccounts() {
         {selected && (
           <div className={styles.detailContent}>
             <div className={styles.detailProfile}>
-              {selected.avatar ? <img src={selected.avatar} alt="" className={styles.detailAvatar} /> :
-                <span className={styles.detailAvatar}>{selected.name.slice(0, 1).toUpperCase()}</span>}
+              <AccountAvatar name={selected.name} avatar={selected.avatar} className={styles.detailAvatar} />
               <div><div className={styles.detailName}>{selected.name}</div><div className={styles.sub}>@{selected.username}</div></div>
             </div>
             <dl className={styles.details}>
