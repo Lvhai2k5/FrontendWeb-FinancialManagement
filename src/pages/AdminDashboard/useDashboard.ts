@@ -18,10 +18,15 @@ export function useDashboard() {
   const labels = chart.map((p) => formatShortDate(p.date));
   const newAccounts = chart.map((p) => p.newAccounts);
   const failedLogins = chart.map((p) => p.failedLogins);
-  const successfulLogins = chart.map((p) => p.successfulLogins);
+  const successfulLogins = chart.map((p) => p.successfulLogins)
+    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+  const hasSuccessfulLogins = successfulLogins.length === chart.length;
 
   const selectPreset = (value: number) => { setCustomRange(null); setDays(value); };
   const selectRange = (from: string, to: string) => { setCustomRange({ from, to }); setDays(90); };
 
-  return { days, customRange, selectPreset, selectRange, ...state, labels, newAccounts, failedLogins, successfulLogins };
+  return {
+    days, customRange, selectPreset, selectRange, ...state, labels, newAccounts, failedLogins,
+    successfulLogins: hasSuccessfulLogins ? successfulLogins : null,
+  };
 }
