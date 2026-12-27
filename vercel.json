@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
+    { "source": "/web-for-admin", "destination": "/index.html" },
+    { "source": "/gioi-thieu", "destination": "/index.html" },
+    { "source": "/dieu-khoan", "destination": "/index.html" }
+  ]
+}

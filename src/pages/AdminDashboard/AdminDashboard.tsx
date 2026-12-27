@@ -89,7 +89,7 @@ export default function AdminDashboard() {
               unit="lượt"
               tone="danger"
               icon={<ShieldAlert size={18} />}
-              footer="Theo ActivityLog Login/Failed"
+              footer="Trong 24 giờ gần nhất"
             />
           </div>
 
@@ -105,6 +105,7 @@ export default function AdminDashboard() {
                   series={[
                     { name: 'Tài khoản mới', color: '#2563eb', values: d.newAccounts },
                     { name: 'Đăng nhập thất bại', color: '#dc2626', values: d.failedLogins },
+                    { name: 'Đăng nhập thành công', color: '#07845e', values: d.successfulLogins },
                   ]}
                 />
               )}

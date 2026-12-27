@@ -18,9 +18,10 @@ export function useDashboard() {
   const labels = chart.map((p) => formatShortDate(p.date));
   const newAccounts = chart.map((p) => p.newAccounts);
   const failedLogins = chart.map((p) => p.failedLogins);
+  const successfulLogins = chart.map((p) => p.successfulLogins);
 
   const selectPreset = (value: number) => { setCustomRange(null); setDays(value); };
   const selectRange = (from: string, to: string) => { setCustomRange({ from, to }); setDays(90); };
 
-  return { days, customRange, selectPreset, selectRange, ...state, labels, newAccounts, failedLogins };
+  return { days, customRange, selectPreset, selectRange, ...state, labels, newAccounts, failedLogins, successfulLogins };
 }
