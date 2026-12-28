@@ -13,10 +13,16 @@ const BUILD_DATE = new Intl.DateTimeFormat('vi-VN', {
 // Alias "@/" phải khớp với "paths" trong tsconfig.json
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const staging = process.env.VERCEL_GIT_COMMIT_REF === 'release/v0.1.1';
   return {
     plugins: [react()],
     define: {
       'import.meta.env.VITE_BUILD_DATE': JSON.stringify(BUILD_DATE),
+      // Keep the staging preview isolated from production services.
+      ...(staging && {
+        'import.meta.env.VITE_API_BASE_URL': JSON.stringify(''),
+        'import.meta.env.VITE_GOOGLE_CLIENT_ID': JSON.stringify(''),
+      }),
     },
     resolve: {
       alias: {
