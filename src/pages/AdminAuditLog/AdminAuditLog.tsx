@@ -37,14 +37,12 @@ export default function AdminAuditLog() {
             <Button variant="outline" icon={<RefreshCw size={16} />} onClick={a.list.reload}>
               Làm mới
             </Button>
-            <Button icon={<Download size={16} />} onClick={a.exportCsv}
-              disabled={a.exporting || a.searching || a.list.loading || !!a.list.error || !page?.content.length}>
-              {a.exporting ? 'Đang xuất CSV…' : 'Xuất CSV (tất cả trang)'}
+            <Button icon={<Download size={16} />} onClick={a.exportCsv} disabled={!page?.content.length}>
+              Xuất CSV (trang này)
             </Button>
           </>
         }
       />
-      {a.exportError && <p role="alert">{a.exportError}</p>}
 
       <div className={table.statGrid}>
         <StatCard label="Tổng bản ghi kiểm toán" value={formatNumber(stats?.total ?? 0)} icon={<Database size={18} />} />

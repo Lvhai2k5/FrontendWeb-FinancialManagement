@@ -6,7 +6,6 @@ export interface DashboardChartPoint {
   date: string; // yyyy-MM-dd
   newAccounts: number;
   failedLogins: number;
-  successfulLogins?: number;
 }
 
 /** DTO tổng hợp cho trang Tổng quan Admin — endpoint đề xuất, cần chốt với Backend. */

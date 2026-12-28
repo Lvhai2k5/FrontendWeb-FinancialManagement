@@ -34,7 +34,7 @@ export function useAccounts() {
         .then((r) => r.data),
     [page, keyword, tab],
   );
-  const stats = useAsync(() => accountApi.stats(keyword || undefined).then((r) => r.data), [keyword]);
+  const stats = useAsync(() => accountApi.stats().then((r) => r.data), []);
 
   // Khóa / mở khóa: xác nhận bằng modal trước khi gọi API
   const [target, setTarget] = useState<AccountSummary | null>(null);
