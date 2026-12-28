@@ -105,9 +105,14 @@ export default function AdminDashboard() {
                   series={[
                     { name: 'Tài khoản mới', color: '#2563eb', values: d.newAccounts },
                     { name: 'Đăng nhập thất bại', color: '#dc2626', values: d.failedLogins },
-                    { name: 'Đăng nhập thành công', color: '#07845e', values: d.successfulLogins },
+                    ...(d.successfulLogins
+                      ? [{ name: 'Đăng nhập thành công', color: '#07845e', values: d.successfulLogins }]
+                      : []),
                   ]}
                 />
+              )}
+              {d.labels.length > 0 && !d.successfulLogins && (
+                <p className={styles.rangeNote}>Chưa có số liệu đăng nhập thành công theo ngày.</p>
               )}
               <div className={styles.quick}>
                 <Link to={ROUTES.adminAccounts} className={styles.quickItem}>
