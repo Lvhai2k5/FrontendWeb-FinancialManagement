@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Lock, LockOpen, RefreshCw, Search, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import Badge from '@/components/common/Badge';
 import Button from '@/components/common/Button';
@@ -15,6 +16,8 @@ export default function AdminAccounts() {
   const a = useAccounts();
   const stats = a.stats.data;
   const page = a.list.data;
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selected = page?.content.find((account) => account.accountId === selectedId);
 
   const tabs: Array<{ key: AccountTab; label: string; count?: number }> = [
     { key: 'all', label: 'Tất cả', count: stats?.total },
@@ -82,22 +85,13 @@ export default function AdminAccounts() {
               <table className={table.table}>
                 <thead>
                   <tr>
-                    <th>Account / Person ID</th>
                     <th>Người dùng</th>
                     <th>Liên hệ</th>
-                    <th>Vai trò</th>
-                    <th>Tổ ấm (Family)</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
                   {page.content.map((acc) => (
-                    <tr key={acc.accountId}>
-                      <td>
-                        <div className={styles.id}>#ACC-{acc.accountId}</div>
-                        <div className={styles.sub}>#PER-{acc.personId}</div>
-                      </td>
+                    <tr key={acc.accountId} className={styles.accountRow} tabIndex={0} aria-label={`Xem chi tiết tài khoản ${acc.name}`} onClick={() => setSelectedId(acc.accountId)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(acc.accountId); } }}>
                       <td>
                         <div className={styles.person}>
                           {acc.avatar ? (
@@ -115,44 +109,6 @@ export default function AdminAccounts() {
                         <div>{acc.email}</div>
                         <div className={styles.sub}>{acc.phone}</div>
                       </td>
-                      <td>
-                        <div className={styles.roles}>
-                          <Badge tone={acc.accountRole === 'ADMIN' ? 'primary' : 'neutral'}>{acc.accountRole}</Badge>
-                          {[...new Set(acc.families.map((f) => f.familyMemberRole))].map((r) => (
-                            <Badge key={r} tone="info">{r}</Badge>
-                          ))}
-                        </div>
-                      </td>
-                      <td>
-                        {acc.families.length === 0 ? (
-                          <span className={styles.sub}>Chưa ghép hộ</span>
-                        ) : (
-                          acc.families.map((f) => (
-                            <div key={f.familyId}>
-                              {f.name}
-                              <span className={styles.sub}> #FAM-{f.familyId} · {f.memberCount} TV</span>
-                            </div>
-                          ))
-                        )}
-                      </td>
-                      <td>
-                        <Badge dot tone={acc.accountStatus === 'ACTIVE' ? 'success' : 'danger'}>
-                          {acc.accountStatus}
-                        </Badge>
-                      </td>
-                      <td>
-                        {acc.accountRole === 'ADMIN' ? (
-                          <span className={styles.sub}>Bảo vệ</span>
-                        ) : acc.accountStatus === 'ACTIVE' ? (
-                          <Button size="sm" variant="danger" icon={<Lock size={14} />} onClick={() => a.requestToggle(acc)}>
-                            Khóa
-                          </Button>
-                        ) : (
-                          <Button size="sm" variant="success" icon={<LockOpen size={14} />} onClick={() => a.requestToggle(acc)}>
-                            Mở khóa
-                          </Button>
-                        )}
-                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,6 +124,44 @@ export default function AdminAccounts() {
           </>
         )}
       </div>
+
+      <Modal open={!!selected} title="Chi tiết tài khoản" onClose={() => setSelectedId(null)} footer={
+        <>
+          <Button variant="outline" onClick={() => setSelectedId(null)}>Đóng</Button>
+          {selected && selected.accountRole !== 'ADMIN' && (
+            <Button variant={selected.accountStatus === 'ACTIVE' ? 'danger' : 'success'}
+              icon={selected.accountStatus === 'ACTIVE' ? <Lock size={14} /> : <LockOpen size={14} />}
+              onClick={() => { a.requestToggle(selected); setSelectedId(null); }}>
+              {selected.accountStatus === 'ACTIVE' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
+            </Button>
+          )}
+        </>
+      }>
+        {selected && (
+          <div className={styles.detailContent}>
+            <div className={styles.detailProfile}>
+              {selected.avatar ? <img src={selected.avatar} alt="" className={styles.detailAvatar} /> :
+                <span className={styles.detailAvatar}>{selected.name.slice(0, 1).toUpperCase()}</span>}
+              <div><div className={styles.detailName}>{selected.name}</div><div className={styles.sub}>@{selected.username}</div></div>
+            </div>
+            <dl className={styles.details}>
+              <div><dt>Email</dt><dd>{selected.email || 'Chưa cập nhật'}</dd></div>
+              <div><dt>Số điện thoại</dt><dd>{selected.phone || 'Chưa cập nhật'}</dd></div>
+              <div><dt>Vai trò tài khoản</dt><dd><Badge tone={selected.accountRole === 'ADMIN' ? 'primary' : 'neutral'}>{selected.accountRole === 'ADMIN' ? 'Quản trị viên' : 'Người dùng'}</Badge></dd></div>
+              <div><dt>Trạng thái</dt><dd><Badge dot tone={selected.accountStatus === 'ACTIVE' ? 'success' : 'danger'}>{selected.accountStatus === 'ACTIVE' ? 'Đang hoạt động' : 'Đã khóa'}</Badge></dd></div>
+            </dl>
+            <section className={styles.familySection} aria-label="Tổ ấm">
+              <h4>Tổ ấm <span>({selected.families.length})</span></h4>
+              {selected.families.length === 0 ? <p className={styles.sub}>Chưa tham gia tổ ấm nào</p> : selected.families.map((family) => (
+                <div className={styles.familyCard} key={family.familyId}>
+                  <div className={styles.familyName}>{family.name}</div>
+                  <div className={styles.familyMeta}>{family.memberCount} thành viên · {family.familyMemberRole === 'OWNER' ? 'Chủ hộ' : 'Thành viên'}</div>
+                </div>
+              ))}
+            </section>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={!!a.target}

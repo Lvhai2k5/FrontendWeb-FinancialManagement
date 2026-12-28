@@ -11,12 +11,16 @@ export const RANGE_OPTIONS = [
 
 export function useDashboard() {
   const [days, setDays] = useState<number>(7);
+  const [customRange, setCustomRange] = useState<{ from: string; to: string } | null>(null);
   const state = useAsync(() => dashboardApi.summary(days).then((r) => r.data), [days]);
 
-  const chart = state.data?.chart ?? [];
+  const chart = (state.data?.chart ?? []).filter((point) => !customRange || (point.date >= customRange.from && point.date <= customRange.to));
   const labels = chart.map((p) => formatShortDate(p.date));
   const newAccounts = chart.map((p) => p.newAccounts);
   const failedLogins = chart.map((p) => p.failedLogins);
 
-  return { days, setDays, ...state, labels, newAccounts, failedLogins };
+  const selectPreset = (value: number) => { setCustomRange(null); setDays(value); };
+  const selectRange = (from: string, to: string) => { setCustomRange({ from, to }); setDays(90); };
+
+  return { days, customRange, selectPreset, selectRange, ...state, labels, newAccounts, failedLogins };
 }
